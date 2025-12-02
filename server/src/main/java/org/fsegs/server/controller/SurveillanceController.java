@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/surveillance")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {"http://localhost:5173", "https://localhost:5173"})
 public class SurveillanceController {
 
     @Autowired
@@ -20,6 +20,16 @@ public class SurveillanceController {
             return ResponseEntity.ok("Surveillants assigned successfully");
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("Error assigning surveillants: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/release")
+    public ResponseEntity<String> releaseSurveillant(@RequestParam Long seanceId, @RequestParam Long enseignantId) {
+        try {
+            surveillanceAssignmentService.releaseSurveillant(seanceId, enseignantId);
+            return ResponseEntity.ok("Surveillant released successfully");
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Error releasing surveillant: " + e.getMessage());
         }
     }
 }

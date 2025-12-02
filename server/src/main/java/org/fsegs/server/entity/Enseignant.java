@@ -21,10 +21,32 @@ public class Enseignant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String nom;
+    
+    @Column(nullable = false)
     private String prenom;
-    private String grade;
+    
+    @Column(nullable = false, unique = true)
+    private String email;
+    
+    @Column(nullable = false)
+    private String password;
+    
+    @Column(nullable = false)
+    private String tel; // Phone number - NOT NULL as per diagram
+    
+    @ManyToOne
+    @JoinColumn(name = "grade_id", nullable = false) // NOT NULL - every enseignant must have a grade
+    private Grade grade;
+    
+    @Column(nullable = false)
     private int chargeEnseignement;
+    
+    private String joursIndisponibles; // Comma-separated list of unavailable days
+    
+    @Column(nullable = false)
+    private String role; // USER, PROFESSOR, ADMIN
 
     @ManyToMany
     @JoinTable(

@@ -7,13 +7,14 @@ const Epreuves = () => {
   const epreuves = useSelector((state) => state.epreuves.list)
   const matieres = useSelector((state) => state.matieres.list)
   const seances = useSelector((state) => state.seances.list)
-  const [formData, setFormData] = useState({ nom: '', classe: '', matiereId: '', seanceId: '' })
+  const [formData, setFormData] = useState({ nom: '', classe: '', filiere: '', paquets: 1, matiereId: '', seanceId: '' })
   const [editingId, setEditingId] = useState(null)
 
   const handleSubmit = (e) => {
     e.preventDefault()
     const epreuveData = {
       ...formData,
+      paquets: parseInt(formData.paquets, 10) || 1,
       matiere: { id: parseInt(formData.matiereId) },
       seanceExamen: { id: parseInt(formData.seanceId) }
     }
@@ -23,13 +24,15 @@ const Epreuves = () => {
     } else {
       dispatch(createEpreuve(epreuveData))
     }
-    setFormData({ nom: '', classe: '', matiereId: '', seanceId: '' })
+    setFormData({ nom: '', classe: '', filiere: '', paquets: 1, matiereId: '', seanceId: '' })
   }
 
   const handleEdit = (epreuve) => {
     setFormData({
       nom: epreuve.nom,
       classe: epreuve.classe,
+      filiere: epreuve.filiere || '',
+      paquets: epreuve.paquets || 1,
       matiereId: epreuve.matiere?.id || '',
       seanceId: epreuve.seanceExamen?.id || ''
     })
@@ -60,6 +63,23 @@ const Epreuves = () => {
             placeholder="Classe"
             value={formData.classe}
             onChange={(e) => setFormData({ ...formData, classe: e.target.value })}
+            className="border p-2 rounded"
+            required
+          />
+          <input
+            type="text"
+            placeholder="Filière"
+            value={formData.filiere}
+            onChange={(e) => setFormData({ ...formData, filiere: e.target.value })}
+            className="border p-2 rounded"
+            required
+          />
+          <input
+            type="number"
+            min="1"
+            placeholder="Nombre de paquets"
+            value={formData.paquets}
+            onChange={(e) => setFormData({ ...formData, paquets: e.target.value })}
             className="border p-2 rounded"
             required
           />
@@ -102,7 +122,9 @@ const Epreuves = () => {
             <tr className="bg-gray-200">
               <th className="px-4 py-2">Nom</th>
               <th className="px-4 py-2">Classe</th>
+              <th className="px-4 py-2">Filière</th>
               <th className="px-4 py-2">Matière</th>
+              <th className="px-4 py-2">Paquets</th>
               <th className="px-4 py-2">Séance</th>
               <th className="px-4 py-2">Actions</th>
             </tr>
@@ -112,7 +134,9 @@ const Epreuves = () => {
               <tr key={epreuve.id} className="border-b">
                 <td className="px-4 py-2">{epreuve.nom}</td>
                 <td className="px-4 py-2">{epreuve.classe}</td>
+                <td className="px-4 py-2">{epreuve.filiere}</td>
                 <td className="px-4 py-2">{epreuve.matiere?.nom}</td>
+                <td className="px-4 py-2">{epreuve.paquets}</td>
                 <td className="px-4 py-2">{epreuve.seanceExamen?.dateHeure}</td>
                 <td className="px-4 py-2">
                   <button

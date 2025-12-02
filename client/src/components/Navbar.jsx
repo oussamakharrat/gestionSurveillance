@@ -1,49 +1,63 @@
+import { useAuth } from '../contexts/AuthContext'
+
 const Navbar = ({ onNavigate, currentView }) => {
+  const { logout } = useAuth()
   const navItems = [
-    { key: 'dashboard', label: 'Dashboard', icon: '📊' },
-    { key: 'enseignants', label: 'Enseignants', icon: '👨‍🏫' },
-    { key: 'matieres', label: 'Matières', icon: '📚' },
-    { key: 'epreuves', label: 'Épreuves', icon: '📝' },
-    { key: 'seances', label: 'Séances', icon: '⏰' },
-    { key: 'voeux', label: 'Vœux', icon: '🎯' },
-    { key: 'calendriers', label: 'Calendriers', icon: '📅' },
-    { key: 'responsables', label: 'Responsables', icon: '👔' },
-    { key: 'surveillance', label: 'Surveillance', icon: '👁️' },
+    { key: 'timetable', label: 'Emploi du Temps', icon: '📅' },
+    { key: 'profile', label: 'Profil', icon: '👤' },
   ]
 
   return (
-    <nav className="bg-slate-800 text-white shadow-lg">
-      <div className="container mx-auto px-6">
-        <div className="flex justify-between items-center py-4">
+    <header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between">
           <div
-              className="text-2xl font-bold cursor-pointer hover:text-slate-300 transition-colors duration-200 flex items-center space-x-2"
-            onClick={() => onNavigate('dashboard')}
+            className="flex cursor-pointer items-center gap-3"
+            onClick={() => onNavigate('timetable')}
           >
-            <span className="text-3xl">🎓</span>
-            <span className="hidden sm:inline">Gestion Surveillance</span>
-            <span className="sm:hidden">GS</span>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-lg font-semibold text-white">
+              GS
+            </div>
+            <div className="hidden sm:block">
+              <p className="text-sm font-semibold text-slate-900">Gestion Surveillance</p>
+              <p className="text-xs text-slate-500">Service examens</p>
+            </div>
           </div>
-          <div className="hidden lg:flex space-x-1">
-            {navItems.map((item) => (
-              <button
-                key={item.key}
-                onClick={() => onNavigate(item.key)}
-                className={`px-4 py-2 rounded-lg transition-all duration-200 flex items-center space-x-2 font-medium ${
-                  currentView === item.key
-                    ? 'bg-slate-700 text-white shadow-lg transform scale-105'
-                    : 'hover:bg-slate-700 text-slate-200 hover:text-white'
-                }`}
-              >
-                <span>{item.icon}</span>
-                <span className="hidden xl:inline">{item.label}</span>
-              </button>
-            ))}
+
+          <div className="hidden lg:flex items-center gap-1">
+            {navItems.map((item) => {
+              const isActive = currentView === item.key
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => onNavigate(item.key)}
+                  className={`inline-flex items-center rounded-md px-3 py-2 text-sm font-medium transition ${
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-600 ring-1 ring-inset ring-indigo-200'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  <span className="mr-2">{item.icon}</span>
+                  {item.label}
+                </button>
+              )
+            })}
           </div>
-          <div className="lg:hidden">
+
+          <div className="hidden lg:flex items-center">
+            <button
+              onClick={logout}
+              className="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+            >
+              Déconnexion
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 lg:hidden">
             <select
               value={currentView}
               onChange={(e) => onNavigate(e.target.value)}
-              className="bg-slate-700 text-white px-3 py-2 rounded-lg border border-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-500"
+              className="rounded-md border-slate-300 text-sm text-slate-700 focus:border-indigo-500 focus:ring-indigo-500"
             >
               {navItems.map((item) => (
                 <option key={item.key} value={item.key}>
@@ -51,10 +65,16 @@ const Navbar = ({ onNavigate, currentView }) => {
                 </option>
               ))}
             </select>
+            <button
+              onClick={logout}
+              className="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-500"
+            >
+              Déconnexion
+            </button>
           </div>
         </div>
       </div>
-    </nav>
+    </header>
   )
 }
 

@@ -21,8 +21,14 @@ public class Matiere {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String nom;
+    
+    @Column(nullable = false, unique = true)
     private String code;
+    
+    @Column(nullable = false)
+    private int nbPaquets; // Number of exam packets - NOT NULL as per diagram
 
     @ManyToMany(mappedBy = "matieres")
     @JsonIgnore

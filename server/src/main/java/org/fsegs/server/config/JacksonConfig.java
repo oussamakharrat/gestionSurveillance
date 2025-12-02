@@ -19,6 +19,9 @@ public class JacksonConfig {
         hibernateModule.disable(Hibernate6Module.Feature.USE_TRANSIENT_ANNOTATION);
         // Configure to wrap lazy loaded collections to avoid ConcurrentModificationException
         hibernateModule.configure(Hibernate6Module.Feature.WRITE_MISSING_ENTITIES_AS_NULL, false);
+        // Force lazy initialization for serialization
+        hibernateModule.configure(Hibernate6Module.Feature.FORCE_LAZY_LOADING, false);
+        hibernateModule.configure(Hibernate6Module.Feature.SERIALIZE_IDENTIFIER_FOR_LAZY_NOT_LOADED_OBJECTS, true);
         mapper.registerModule(hibernateModule);
         return mapper;
     }

@@ -1,12 +1,35 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
+import authService from '../../services/authService';
 
 const API_BASE_URL = 'http://localhost:8080/api';
+
+// Ensure axios interceptor is set up
+axios.interceptors.request.use(
+  (config) => {
+    const headers = authService.getAuthHeaders();
+    if (headers.Authorization) {
+      config.headers.Authorization = headers.Authorization;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export const fetchSeances = createAsyncThunk(
   'seances/fetchSeances',
   async () => {
     const response = await axios.get(`${API_BASE_URL}/seances`);
+    return response.data;
+  }
+);
+
+export const fetchAvailableSeances = createAsyncThunk(
+  'seances/fetchAvailableSeances',
+  async () => {
+    const response = await axios.get(`${API_BASE_URL}/seances/available`);
     return response.data;
   }
 );
@@ -67,6 +90,17 @@ const seancesSlice = createSlice({
       })
       .addCase(deleteSeance.fulfilled, (state, action) => {
         state.list = state.list.filter((s) => s.id !== action.payload);
+      })
+      .addCase(fetchAvailableSeances.pending, (state) => {
+        state.status = 'loading';
+      })
+      .addCase(fetchAvailableSeances.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.list = action.payload;
+      })
+      .addCase(fetchAvailableSeances.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.error.message;
       });
   },
 });

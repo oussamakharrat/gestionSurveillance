@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Set;
 
 @Entity
@@ -22,10 +23,20 @@ public class SeanceExamen {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private LocalDateTime dateHeure;
-    private int surveillantsRequis;
+    @Column(nullable = false)
+    private LocalDateTime dateHeure; // Full date and time for backward compatibility
+    
+    @Column(nullable = false)
+    private LocalDate date; // Separate date field as per class diagram
+    
+    @ManyToOne
+    @JoinColumn(name = "horaire_id", nullable = false) // NOT NULL - every seance must have a time slot
+    private Horaire horaire;
+    
+    @Column(nullable = false)
+    private int surveillantsRequis; // Number of supervisors required
 
-    @OneToMany(mappedBy = "seanceExamen")
+    @OneToMany(mappedBy = "seanceExamen", fetch = FetchType.EAGER)
     private Set<Epreuve> epreuves;
 
     @OneToMany(mappedBy = "seanceExamen")
@@ -33,7 +44,8 @@ public class SeanceExamen {
     private Set<Voeu> voeux;
 
     @ManyToOne
-    @JoinColumn(name = "calendrier_examen_id")
+    @JoinColumn(name = "calendrier_examen_id", nullable = false) // NOT NULL - every seance must belong to a calendar
+    @JsonIgnore
     private CalendrierExamen calendrierExamen;
 
     @ManyToMany

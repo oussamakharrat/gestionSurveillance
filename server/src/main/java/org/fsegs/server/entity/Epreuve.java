@@ -22,6 +22,12 @@ public class Epreuve {
     private String nom;
     private String classe;
 
+    @Column(nullable = false)
+    private String filiere;
+
+    @Column(nullable = false)
+    private int paquets = 1;
+
     @ManyToOne
     @JoinColumn(name = "matiere_id")
     private Matiere matiere;

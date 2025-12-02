@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.ToString;
 import lombok.EqualsAndHashCode;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Data
@@ -21,13 +21,22 @@ public class Voeu {
 
     private int priorite; // 1, 2, 3 for preference levels
 
-    @ManyToOne
+    @Enumerated(EnumType.STRING)
+    private VoeuStatus status = VoeuStatus.PENDING; // PENDING, APPROVED, REJECTED
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "enseignant_id")
-    @JsonIgnore
+    @JsonIgnoreProperties({"matieres", "voeux", "surveillants"})
     private Enseignant enseignant;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "seance_examen_id")
-    @JsonIgnore
+    @JsonIgnoreProperties({"voeux", "surveillants", "calendrierExamen"})
     private SeanceExamen seanceExamen;
+
+    public enum VoeuStatus {
+        PENDING,
+        APPROVED,
+        REJECTED
+    }
 }

@@ -1,59 +1,81 @@
 import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
+import Login from './components/Login'
+import Signup from './components/Signup'
 import Navbar from './components/Navbar'
-import Dashboard from './components/Dashboard'
-import Enseignants from './components/Enseignants'
-import Matieres from './components/Matieres'
-import Epreuves from './components/Epreuves'
-import Seances from './components/Seances'
-import Voeux from './components/Voeux'
-import Calendriers from './components/Calendriers'
-import Responsables from './components/Responsables'
-import SurveillanceAssignment from './components/SurveillanceAssignment'
-import { fetchEnseignants } from './store/slices/enseignantsSlice'
-import { fetchMatieres } from './store/slices/matieresSlice'
-import { fetchEpreuves } from './store/slices/epreuvesSlice'
-import { fetchSeances } from './store/slices/seancesSlice'
+import VoeuxTimetable from './components/VoeuxTimetable'
+import Profile from './components/Profile'
 import { fetchVoeux } from './store/slices/voeuxSlice'
-import { fetchCalendriers } from './store/slices/calendriersSlice'
-import { fetchResponsables } from './store/slices/responsablesSlice'
 
-function App() {
+function ProtectedRoute({ children }) {
+  const { isAuthenticated, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-lg">Loading...</div>
+      </div>
+    )
+  }
+
+  return isAuthenticated ? children : <Navigate to="/login" />
+}
+
+function AppContent() {
+  const { isAuthenticated } = useAuth()
   const dispatch = useDispatch()
-  const [currentView, setCurrentView] = useState('dashboard')
 
   useEffect(() => {
-    dispatch(fetchEnseignants())
-    dispatch(fetchMatieres())
-    dispatch(fetchEpreuves())
-    dispatch(fetchSeances())
-    dispatch(fetchVoeux())
-    dispatch(fetchCalendriers())
-    dispatch(fetchResponsables())
-  }, [dispatch])
+    if (isAuthenticated) {
+      dispatch(fetchVoeux())
+    }
+  }, [dispatch, isAuthenticated])
+
+  // Set title for login/signup routes
+  useEffect(() => {
+    const path = window.location.pathname
+    if (path === '/login') {
+      document.title = 'Login - Exam Surveillance'
+    } else if (path === '/signup') {
+      document.title = 'Signup - Exam Surveillance'
+    }
+  }, [])
+
+  return (
+    <Routes>
+      <Route path="/login" element={isAuthenticated ? <Navigate to="/" /> : <Login />} />
+      <Route path="/signup" element={isAuthenticated ? <Navigate to="/" /> : <Signup />} />
+      <Route path="/" element={
+        <ProtectedRoute>
+          <MainApp />
+        </ProtectedRoute>
+      } />
+      <Route path="*" element={<Navigate to="/" />} />
+    </Routes>
+  )
+}
+
+function MainApp() {
+  const [currentView, setCurrentView] = useState('timetable')
+
+  useEffect(() => {
+    const titles = {
+      timetable: 'Timetable - Exam Surveillance',
+      profile: 'Profile - Exam Surveillance'
+    }
+    document.title = titles[currentView] || 'Exam Surveillance'
+  }, [currentView])
 
   const renderView = () => {
     switch (currentView) {
-      case 'dashboard':
-        return <Dashboard />
-      case 'enseignants':
-        return <Enseignants />
-      case 'matieres':
-        return <Matieres />
-      case 'epreuves':
-        return <Epreuves />
-      case 'seances':
-        return <Seances />
-      case 'voeux':
-        return <Voeux />
-      case 'calendriers':
-        return <Calendriers />
-      case 'responsables':
-        return <Responsables />
-      case 'surveillance':
-        return <SurveillanceAssignment />
+      case 'timetable':
+        return <VoeuxTimetable />
+      case 'profile':
+        return <Profile />
       default:
-        return <Dashboard />
+        return <VoeuxTimetable />
     }
   }
 
@@ -66,6 +88,14 @@ function App() {
         </div>
       </main>
     </div>
+  )
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   )
 }
 

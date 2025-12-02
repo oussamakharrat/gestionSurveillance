@@ -6,6 +6,7 @@ import seancesSlice from './slices/seancesSlice';
 import voeuxSlice from './slices/voeuxSlice';
 import calendriersSlice from './slices/calendriersSlice';
 import responsablesSlice from './slices/responsablesSlice';
+import professorSlice from './slices/professorSlice';
 
 export const store = configureStore({
   reducer: {
@@ -16,5 +17,6 @@ export const store = configureStore({
     voeux: voeuxSlice,
     calendriers: calendriersSlice,
     responsables: responsablesSlice,
+    professor: professorSlice,
   },
 });
